@@ -1,0 +1,734 @@
+{% extends "app_layout.html" %}
+
+{% block title %}Find Jobs & AI Match | AI Career Copilot{% endblock %}
+{% block page_title %}Find Jobs & Openings{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* HERO SEARCH HEADER */
+    .jobs-hero {
+        background: linear-gradient(135deg, #ffffff 0%, #f5f4ff 100%);
+        border: 1px solid #e4e2ff;
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 30px rgba(80, 70, 229, 0.04);
+    }
+
+    .jobs-hero-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .jobs-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--primary);
+        background: #ebe9ff;
+        padding: 5px 11px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+    }
+
+    .jobs-hero h1 {
+        font-size: clamp(22px, 2.8vw, 30px);
+        font-weight: 800;
+        letter-spacing: -0.7px;
+        color: var(--ink);
+        margin-bottom: 6px;
+    }
+
+    .jobs-hero p {
+        font-size: 13.5px;
+        color: var(--muted);
+        max-width: 620px;
+    }
+
+    /* SEARCH BAR GRID */
+    .search-bar-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px;
+        display: grid;
+        grid-template-columns: 1.4fr 0.9fr 1.3fr 0.8fr auto;
+        gap: 10px;
+        align-items: center;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.03);
+    }
+
+    .input-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 11px;
+        background: #f8fafc;
+        border: 1px solid transparent;
+        transition: 0.15s;
+    }
+
+    .input-group:focus-within {
+        background: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(80, 70, 229, 0.1);
+    }
+
+    .input-group i {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .input-group input,
+    .input-group select {
+        width: 100%;
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink);
+    }
+
+    .btn-search-jobs {
+        height: 44px;
+        padding: 0 22px;
+        border-radius: 11px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: 0.2s;
+    }
+
+    .btn-search-jobs:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+    }
+
+    /* QUICK FILTER CHIPS */
+    .quick-filters {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+    }
+
+    .chip-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .filter-chip {
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        cursor: pointer;
+        transition: 0.15s;
+    }
+
+    .filter-chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .filter-chip.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+    }
+
+    .results-meta {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    /* SPLIT WORKSPACE */
+    .jobs-split {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .job-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .job-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .job-card:hover {
+        border-color: #c7c2ff;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .job-card.selected {
+        border: 1.5px solid var(--primary);
+        background: #fcfcff;
+        box-shadow: 0 10px 26px rgba(80, 70, 229, 0.08);
+    }
+
+    .job-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .company-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .company-logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: #f1f5f9;
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 15px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    .job-card h3 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+    }
+
+    .company-name {
+        font-size: 12.5px;
+        color: var(--muted);
+        font-weight: 500;
+        margin-top: 2px;
+    }
+
+    .match-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .match-high {
+        background: var(--success-bg);
+        color: var(--success);
+        border: 1px solid #a7f3d0;
+    }
+
+    .match-mid {
+        background: var(--warning-bg);
+        color: var(--warning);
+        border: 1px solid #fde68a;
+    }
+
+    .job-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 12px;
+    }
+
+    .job-meta-row span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .skill-tag {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        color: var(--ink-secondary);
+    }
+
+    .skill-tag.matched {
+        background: #eef2ff;
+        color: var(--primary);
+    }
+
+    /* RIGHT DETAIL PANEL */
+    .job-detail-panel {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        position: sticky;
+        top: 94px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
+    }
+
+    .detail-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+    }
+
+    .detail-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        margin-bottom: 6px;
+    }
+
+    .detail-sub {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    .detail-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .btn-apply {
+        padding: 11px 20px;
+        border-radius: 11px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+
+    .btn-apply:hover {
+        background: var(--primary-hover);
+    }
+
+    .btn-outline-action {
+        padding: 11px 16px;
+        border-radius: 11px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: 0.15s;
+    }
+
+    .btn-outline-action:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+
+    /* AI FIT INSIGHT BOX */
+    .ai-fit-box {
+        margin: 22px 0;
+        padding: 18px;
+        border-radius: 15px;
+        background: #f8f7ff;
+        border: 1px solid #e3e0ff;
+    }
+
+    .ai-fit-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .ai-fit-header strong {
+        font-size: 13.5px;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .ai-fit-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 12px;
+    }
+
+    .fit-col h4 {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 8px;
+    }
+
+    .missing-pill {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: #fff1f2;
+        color: #be123c;
+        margin: 0 5px 5px 0;
+    }
+
+    .matched-pill {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: #ecfdf5;
+        color: #047857;
+        margin: 0 5px 5px 0;
+    }
+
+    .detail-section {
+        margin-top: 20px;
+    }
+
+    .detail-section h4 {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--ink);
+    }
+
+    .detail-section p,
+    .detail-section li {
+        font-size: 13.5px;
+        line-height: 1.75;
+        color: var(--ink-secondary);
+    }
+
+    .detail-section ul {
+        padding-left: 18px;
+    }
+
+    @media (max-width: 1100px) {
+        .search-bar-card {
+            grid-template-columns: 1fr 1fr;
+        }
+        .btn-search-jobs {
+            grid-column: span 2;
+        }
+        .jobs-split {
+            grid-template-columns: 1fr;
+        }
+        .job-detail-panel {
+            position: static;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .search-bar-card {
+            grid-template-columns: 1fr;
+        }
+        .btn-search-jobs {
+            grid-column: span 1;
+        }
+        .ai-fit-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="jobs-hero">
+    <div class="jobs-hero-top">
+        <div>
+            <span class="jobs-eyebrow">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI-RANKED JOB DISCOVERY
+            </span>
+            <h1>Find Jobs Matched to Your Resume</h1>
+            <p>Search live roles across India & remote teams. Every opening is automatically scored against your active resume skills so you apply where you stand out.</p>
+        </div>
+    </div>
+
+    <form class="search-bar-card" id="jobSearchForm" onsubmit="filterJobs(event)">
+        <div class="input-group">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="roleInput" placeholder="Role or title (e.g. Python Developer, SDE-1)" value="{{ query or '' }}">
+        </div>
+
+        <div class="input-group">
+            <i class="fa-solid fa-briefcase"></i>
+            <select id="expSelect">
+                <option value="all">Any Experience</option>
+                <option value="0">Fresher / Intern (0 Yrs)</option>
+                <option value="1">1 – 3 Years</option>
+                <option value="3">3+ Years</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <i class="fa-solid fa-code"></i>
+            <input type="text" id="skillsInput" placeholder="Skills (e.g. Python, Flask, React, SQL)">
+        </div>
+
+        <div class="input-group">
+            <i class="fa-solid fa-location-dot"></i>
+            <select id="modeSelect">
+                <option value="all">All Locations</option>
+                <option value="Remote">Remote</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Pune">Pune</option>
+                <option value="Hyderabad">Hyderabad</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-search-jobs">
+            <i class="fa-solid fa-magnifying-glass"></i> Find Jobs
+        </button>
+    </form>
+
+    <div class="quick-filters">
+        <div class="chip-row">
+            <button type="button" class="filter-chip active" onclick="setQuickChip(this, 'all')">All Openings</button>
+            <button type="button" class="filter-chip" onclick="setQuickChip(this, 'high-match')">85%+ AI Match</button>
+            <button type="button" class="filter-chip" onclick="setQuickChip(this, 'Remote')">Remote Friendly</button>
+            <button type="button" class="filter-chip" onclick="setQuickChip(this, 'Fresher')">Fresher / Intern</button>
+        </div>
+        <div class="results-meta" id="resultsCount">Showing {{ jobs|length }} matched openings</div>
+    </div>
+</section>
+
+<section class="jobs-split">
+    <!-- LEFT: JOB CARDS -->
+    <div class="job-list" id="jobListContainer">
+        {% for job in jobs %}
+        <article class="job-card {% if loop.first %}selected{% endif %}"
+                 data-index="{{ loop.index0 }}"
+                 data-title="{{ job.title|lower }}"
+                 data-skills="{{ job.skills|join(',')|lower }}"
+                 data-location="{{ job.location }}"
+                 data-exp="{{ job.experience_level }}"
+                 data-score="{{ job.match_score }}"
+                 onclick="selectJob({{ loop.index0 }})">
+
+            <div class="job-card-top">
+                <div class="company-wrap">
+                    <div class="company-logo">{{ job.company[:2]|upper }}</div>
+                    <div>
+                        <h3>{{ job.title }}</h3>
+                        <div class="company-name">{{ job.company }} • {{ job.location }}</div>
+                    </div>
+                </div>
+                <span class="match-badge {% if job.match_score >= 80 %}match-high{% else %}match-mid{% endif %}">
+                    <i class="fa-solid fa-bolt"></i> {{ job.match_score }}% Fit
+                </span>
+            </div>
+
+            <div class="job-meta-row">
+                <span><i class="fa-solid fa-indian-rupee-sign"></i> {{ job.salary }}</span>
+                <span><i class="fa-solid fa-clock"></i> {{ job.experience_label }}</span>
+                <span><i class="fa-regular fa-calendar"></i> {{ job.posted }}</span>
+            </div>
+
+            <div class="skill-tags">
+                {% for skill in job.skills[:4] %}
+                <span class="skill-tag {% if skill in job.matched_skills %}matched{% endif %}">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- RIGHT: LIVE JOB DETAILS & AI FIT -->
+    <div class="job-detail-panel" id="jobDetailPanel">
+        {% if jobs %}
+        {% set first = jobs[0] %}
+        <div class="detail-header">
+            <div>
+                <h2 class="detail-title" id="detailTitle">{{ first.title }}</h2>
+                <div class="detail-sub">
+                    <span id="detailCompany"><i class="fa-solid fa-building"></i> {{ first.company }}</span>
+                    <span id="detailLocation"><i class="fa-solid fa-location-dot"></i> {{ first.location }}</span>
+                    <span id="detailSalary"><i class="fa-solid fa-indian-rupee-sign"></i> {{ first.salary }}</span>
+                </div>
+            </div>
+            <span class="match-badge match-high" id="detailScoreBadge">
+                <i class="fa-solid fa-bolt"></i> {{ first.match_score }}% AI Resume Fit
+            </span>
+        </div>
+
+        <div class="detail-actions">
+            <a href="{{ first.apply_url }}" target="_blank" rel="noopener" class="btn-apply" id="detailApplyBtn">
+                Apply Now <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+            <a href="/job-match" class="btn-outline-action">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Deep ATS Check
+            </a>
+            <a href="/mock-interview" class="btn-outline-action">
+                <i class="fa-solid fa-microphone-lines"></i> Practice Interview
+            </a>
+        </div>
+
+        <div class="ai-fit-box">
+            <div class="ai-fit-header">
+                <strong><i class="fa-solid fa-sparkles"></i> AI Resume Skill Breakdown</strong>
+            </div>
+            <div class="ai-fit-grid">
+                <div class="fit-col">
+                    <h4>Matched From Your Resume</h4>
+                    <div id="detailMatchedSkills">
+                        {% for s in first.matched_skills %}
+                        <span class="matched-pill"><i class="fa-solid fa-check"></i> {{ s }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="fit-col">
+                    <h4>Missing / Recommended Keywords</h4>
+                    <div id="detailMissingSkills">
+                        {% for s in first.missing_skills %}
+                        <span class="missing-pill">+ {{ s }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h4>Role Overview & Responsibilities</h4>
+            <p id="detailDescription">{{ first.description }}</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const JOBS_DATA = {{ jobs|tojson|safe }};
+    let activeChip = 'all';
+
+    function selectJob(idx) {
+        const job = JOBS_DATA[idx];
+        if (!job) return;
+
+        document.querySelectorAll('.job-card').forEach(c => c.classList.remove('selected'));
+        const activeCard = document.querySelector(`.job-card[data-index="${idx}"]`);
+        if (activeCard) activeCard.classList.add('selected');
+
+        document.getElementById('detailTitle').textContent = job.title;
+        document.getElementById('detailCompany').innerHTML = `<i class="fa-solid fa-building"></i> ${job.company}`;
+        document.getElementById('detailLocation').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${job.location}`;
+        document.getElementById('detailSalary').innerHTML = `<i class="fa-solid fa-indian-rupee-sign"></i> ${job.salary}`;
+        document.getElementById('detailApplyBtn').href = job.apply_url;
+        document.getElementById('detailDescription').textContent = job.description;
+
+        const badge = document.getElementById('detailScoreBadge');
+        badge.className = `match-badge ${job.match_score >= 80 ? 'match-high' : 'match-mid'}`;
+        badge.innerHTML = `<i class="fa-solid fa-bolt"></i> ${job.match_score}% AI Resume Fit`;
+
+        document.getElementById('detailMatchedSkills').innerHTML = job.matched_skills
+            .map(s => `<span class="matched-pill"><i class="fa-solid fa-check"></i> ${s}</span>`).join('');
+
+        document.getElementById('detailMissingSkills').innerHTML = job.missing_skills.length
+            ? job.missing_skills.map(s => `<span class="missing-pill">+ ${s}</span>`).join('')
+            : `<span class="matched-pill">All key skills matched!</span>`;
+    }
+
+    function setQuickChip(btn, type) {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        activeChip = type;
+        filterJobs();
+    }
+
+    function filterJobs(e) {
+        if (e) e.preventDefault();
+        const role = document.getElementById('roleInput').value.toLowerCase().trim();
+        const skills = document.getElementById('skillsInput').value.toLowerCase().trim();
+        const mode = document.getElementById('modeSelect').value;
+        const exp = document.getElementById('expSelect').value;
+
+        let visibleCount = 0;
+        document.querySelectorAll('.job-card').forEach(card => {
+            const title = card.dataset.title;
+            const cardSkills = card.dataset.skills;
+            const loc = card.dataset.location;
+            const cardExp = card.dataset.exp;
+            const score = parseInt(card.dataset.score, 10);
+
+            let show = true;
+            if (role && !title.includes(role) && !cardSkills.includes(role)) show = false;
+            if (skills && !cardSkills.includes(skills)) show = false;
+            if (mode !== 'all' && !loc.toLowerCase().includes(mode.toLowerCase())) show = false;
+            if (exp !== 'all' && cardExp !== exp) show = false;
+
+            if (activeChip === 'high-match' && score < 85) show = false;
+            if (activeChip === 'Remote' && !loc.toLowerCase().includes('remote')) show = false;
+            if (activeChip === 'Fresher' && cardExp !== '0') show = false;
+
+            card.style.display = show ? 'block' : 'none';
+            if (show) visibleCount++;
+        });
+
+        document.getElementById('resultsCount').textContent = `Showing ${visibleCount} matched openings`;
+    }
+</script>
+{% endblock %}

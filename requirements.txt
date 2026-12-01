@@ -1,5 +1,9 @@
-Flask
-PyMuPDF
-google-generativeai
-python-dotenv
-reportlab
+Flask==3.1.0
+Flask-SQLAlchemy==3.1.1
+Werkzeug==3.1.3
+python-dotenv==1.0.1
+google-generativeai==0.8.3
+PyMuPDF==1.24.14
+reportlab==4.2.5
+requests==2.32.3
+gunicorn==23.0.0

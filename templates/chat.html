@@ -1,175 +1,299 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "app_layout.html" %}
 
-<head>
+{% block title %}AI Career Coach | AI Career Copilot{% endblock %}
+{% block page_title %}AI Career Coach{% endblock %}
 
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>AI Resume Chat</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-<link rel="stylesheet"
-href="{{ url_for('static', filename='css/style.css') }}">
-
+{% block extra_css %}
 <style>
+    .chat-shell {
+        max-width: 920px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+    }
 
-body{
+    .chat-header {
+        padding: 20px 26px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f7ff 100%);
+    }
 
-background:#081120;
+    .coach-identity {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
 
-font-family:Poppins,sans-serif;
+    .coach-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #635bff, #4338ca);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+    }
 
-color:white;
+    .coach-identity h2 {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--ink);
+    }
 
-}
+    .coach-identity p {
+        font-size: 12px;
+        color: var(--muted);
+    }
 
-.container{
+    .context-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: var(--success-bg);
+        color: var(--success);
+        font-size: 11.5px;
+        font-weight: 700;
+    }
 
-width:80%;
+    .chat-feed {
+        padding: 26px;
+        min-height: 340px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        background: #fcfdff;
+    }
 
-margin:40px auto;
+    .msg-row {
+        display: flex;
+        gap: 12px;
+        max-width: 85%;
+    }
 
-}
+    .msg-row.user {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+    }
 
-.chat-box{
+    .msg-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
 
-height:500px;
+    .msg-row.ai .msg-avatar {
+        background: var(--primary-soft);
+        color: var(--primary);
+    }
 
-overflow-y:auto;
+    .msg-row.user .msg-avatar {
+        background: #e2e8f0;
+        color: var(--ink);
+    }
 
-background:#111827;
+    .msg-bubble {
+        padding: 15px 18px;
+        border-radius: 16px;
+        font-size: 13.5px;
+        line-height: 1.75;
+        white-space: pre-line;
+    }
 
-padding:20px;
+    .msg-row.ai .msg-bubble {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        color: var(--ink-secondary);
+        border-top-left-radius: 4px;
+    }
 
-border-radius:15px;
+    .msg-row.user .msg-bubble {
+        background: var(--primary);
+        color: #ffffff;
+        border-top-right-radius: 4px;
+    }
 
-margin-bottom:20px;
+    /* STARTER PROMPTS */
+    .starter-prompts {
+        padding: 0 26px 18px;
+        background: #fcfdff;
+    }
 
-}
+    .starter-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 10px;
+        display: block;
+    }
 
-.message{
+    .starter-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
 
-padding:12px;
+    .starter-chip {
+        padding: 8px 13px;
+        border-radius: 10px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        color: var(--ink-secondary);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s;
+    }
 
-margin:10px 0;
+    .starter-chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
 
-border-radius:10px;
+    /* COMPOSER */
+    .chat-composer {
+        padding: 18px 24px;
+        border-top: 1px solid var(--border);
+        background: #ffffff;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
 
-}
+    .chat-input {
+        flex: 1;
+        height: 46px;
+        padding: 0 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        color: var(--ink);
+        font-size: 13.5px;
+        outline: none;
+        transition: 0.15s;
+    }
 
-.user{
+    .chat-input:focus {
+        background: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(80, 70, 229, 0.1);
+    }
 
-background:#2563EB;
+    .btn-send-chat {
+        height: 46px;
+        padding: 0 22px;
+        border-radius: 12px;
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
 
-text-align:right;
+    .btn-send-chat:hover {
+        background: var(--primary-hover);
+    }
 
-}
-
-.ai{
-
-background:#312E81;
-
-}
-
-form{
-
-display:flex;
-
-gap:10px;
-
-}
-
-input{
-
-flex:1;
-
-padding:15px;
-
-border:none;
-
-border-radius:10px;
-
-font-size:16px;
-
-}
-
-button{
-
-padding:15px 25px;
-
-border:none;
-
-border-radius:10px;
-
-background:#2563EB;
-
-color:white;
-
-cursor:pointer;
-
-}
-
-button:hover{
-
-background:#1D4ED8;
-
-}
-
+    @media (max-width: 640px) {
+        .msg-row {
+            max-width: 95%;
+        }
+        .chat-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
 </style>
+{% endblock %}
 
-</head>
+{% block content %}
+<div class="chat-shell">
+    <div class="chat-header">
+        <div class="coach-identity">
+            <div class="coach-avatar"><i class="fa-solid fa-sparkles"></i></div>
+            <div>
+                <h2>AI Career Mentor</h2>
+                <p>Personalized guidance powered by Gemini AI & your resume</p>
+            </div>
+        </div>
+        <span class="context-pill"><i class="fa-solid fa-circle-check"></i> Resume Context Active</span>
+    </div>
 
-<body>
+    <div class="chat-feed">
+        <div class="msg-row ai">
+            <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+            <div class="msg-bubble">Hi! I've loaded your resume context. Ask me how to improve weak bullet points, which projects to build for SDE/Backend roles, or how to prepare for upcoming technical interviews.</div>
+        </div>
 
-<div class="container">
+        {% if question %}
+        <div class="msg-row user">
+            <div class="msg-avatar"><i class="fa-solid fa-user"></i></div>
+            <div class="msg-bubble">{{ question }}</div>
+        </div>
+        {% endif %}
 
-<h1>🤖 AI Resume Chat</h1>
+        {% if answer %}
+        <div class="msg-row ai">
+            <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+            <div class="msg-bubble">{{ answer }}</div>
+        </div>
+        {% endif %}
+    </div>
 
-<div class="chat-box">
+    <div class="starter-prompts">
+        <span class="starter-label">Suggested Career Questions</span>
+        <div class="starter-grid">
+            <button type="button" class="starter-chip" onclick="usePrompt('Rewrite my resume project bullets using strong action verbs and metrics.')">Rewrite my project bullets</button>
+            <button type="button" class="starter-chip" onclick="usePrompt('What 3 skills should I learn next to qualify for SDE-1 roles?')">Top 3 skills for SDE-1</button>
+            <button type="button" class="starter-chip" onclick="usePrompt('Give me a 30-day interview preparation roadmap based on my resume.')">30-day interview roadmap</button>
+        </div>
+    </div>
 
-{% if question %}
-
-<div class="message user">
-
-{{ question }}
-
+    <form method="POST" action="/chat" class="chat-composer" onsubmit="showChatLoading()">
+        <input type="text" name="question" id="chatQuestionInput" class="chat-input" placeholder="Ask anything about your resume, skills, or job search..." required>
+        <button type="submit" class="btn-send-chat" id="chatSendBtn">
+            <span>Ask Coach</span>
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </form>
 </div>
+{% endblock %}
 
-{% endif %}
+{% block extra_js %}
+<script>
+    function usePrompt(text) {
+        const input = document.getElementById('chatQuestionInput');
+        input.value = text;
+        input.focus();
+    }
 
-{% if answer %}
-
-<div class="message ai">
-
-{{ answer }}
-
-</div>
-
-{% endif %}
-
-</div>
-
-<form method="POST">
-
-<input
-type="text"
-name="question"
-placeholder="Ask anything about your resume..."
-required>
-
-<button>
-
-Send
-
-</button>
-
-</form>
-
-</div>
-
-</body>
-
-</html>
+    function showChatLoading() {
+        const btn = document.getElementById('chatSendBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Thinking...';
+    }
+</script>
+{% endblock %}

@@ -1,303 +1,1401 @@
 {% extends "layout.html" %}
 
 {% block title %}
-AI Career Copilot
+AI Career Copilot | Build Your Career With AI
 {% endblock %}
 
 {% block content %}
 
-<div class="container">
+<style>
+/* ==========================================
+   AI CAREER COPILOT — PREMIUM LANDING PAGE
+========================================== */
 
-    <!-- ================= NAVBAR ================= -->
+#acc-home {
+    --acc-primary: #5046e5;
+    --acc-primary-dark: #3930b9;
+    --acc-ink: #111827;
+    --acc-muted: #64748b;
+    --acc-border: #e8eaf2;
+    --acc-surface: #f7f8fc;
 
-    <nav class="navbar">
+    color: var(--acc-ink);
+    background: #ffffff;
+    overflow: hidden;
+    font-family: inherit;
+}
 
-        <div class="logo">
+#acc-home * {
+    box-sizing: border-box;
+}
 
-            <i class="fa-solid fa-rocket"></i>
+#acc-home a {
+    text-decoration: none;
+}
 
-            AI Career Copilot
+#acc-home button,
+#acc-home input {
+    font: inherit;
+}
 
-        </div>
+#acc-home .acc-container {
+    width: min(1160px, calc(100% - 44px));
+    margin: 0 auto;
+}
 
-        <ul class="nav-links">
+/* NAVIGATION */
 
-            <li><a href="#">Home</a></li>
+#acc-home .acc-navbar {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    border-bottom: 1px solid #f0f1f6;
+}
 
-            <li><a href="#">Features</a></li>
+#acc-home .acc-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--acc-ink);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    white-space: nowrap;
+}
 
-            <li><a href="#">Dashboard</a></li>
+#acc-home .acc-brand-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: white;
+    background: linear-gradient(135deg, #6759f5, #3930b9);
+    box-shadow: 0 7px 18px rgba(80, 70, 229, 0.22);
+}
 
-            <li><a href="#">Contact</a></li>
+#acc-home .acc-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 31px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
 
-        </ul>
+#acc-home .acc-nav-links a {
+    color: #586174;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
 
-        <button class="login-btn">
+#acc-home .acc-nav-links a:hover {
+    color: var(--acc-primary);
+}
 
-            Login
+#acc-home .acc-nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 19px;
+    border-radius: 11px;
+    background: var(--acc-primary);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
 
-        </button>
+#acc-home .acc-nav-cta:hover {
+    background: var(--acc-primary-dark);
+    transform: translateY(-2px);
+}
 
-    </nav>
+/* HERO */
 
-    <!-- ================= HERO ================= -->
+#acc-home .acc-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 65px;
+    padding-top: 82px;
+    padding-bottom: 78px;
+}
 
-    <section class="hero">
+#acc-home .acc-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 13px;
+    border: 1px solid #e5e3ff;
+    border-radius: 100px;
+    color: #5145d8;
+    background: #f7f6ff;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.2px;
+}
 
-        <div class="hero-content">
+#acc-home .acc-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6d5dfc;
+    box-shadow: 0 0 0 4px #e8e5ff;
+}
 
-            <div class="badge">
+#acc-home .acc-hero h1 {
+    margin: 25px 0 21px;
+    max-width: 630px;
+    font-size: clamp(39px, 5.1vw, 65px);
+    font-weight: 850;
+    line-height: 1.09;
+    letter-spacing: -3.2px;
+    color: #111827;
+}
 
-                🚀 AI Powered Career Assistant
+#acc-home .acc-gradient-text {
+    color: #5046e5;
+    background: linear-gradient(100deg, #5046e5 10%, #8870f7 60%, #ad5eea);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#acc-home .acc-hero-description {
+    max-width: 520px;
+    margin: 0;
+    color: var(--acc-muted);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+#acc-home .acc-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 13px;
+    margin-top: 30px;
+}
+
+#acc-home .acc-primary-btn,
+#acc-home .acc-secondary-btn {
+    min-height: 51px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 21px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+#acc-home .acc-primary-btn {
+    border: 1px solid var(--acc-primary);
+    color: #ffffff;
+    background: var(--acc-primary);
+    box-shadow: 0 8px 20px rgba(80, 70, 229, 0.19);
+}
+
+#acc-home .acc-primary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(80, 70, 229, 0.25);
+}
+
+#acc-home .acc-secondary-btn {
+    border: 1px solid #e1e4ed;
+    color: #20283a;
+    background: #ffffff;
+}
+
+#acc-home .acc-secondary-btn:hover {
+    transform: translateY(-3px);
+    border-color: #c9c3ff;
+}
+
+#acc-home .acc-upload-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    color: #7b8495;
+    font-size: 12px;
+}
+
+#acc-home .acc-upload-note i {
+    color: #16a477;
+}
+
+/* HERO VISUAL */
+
+#acc-home .acc-visual {
+    position: relative;
+    padding: 20px 0;
+}
+
+#acc-home .acc-visual-glow {
+    position: absolute;
+    inset: 10% 5%;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(126, 109, 255, 0.19),
+        rgba(185, 174, 255, 0.06) 50%,
+        transparent 72%
+    );
+    filter: blur(15px);
+}
+
+#acc-home .acc-dashboard {
+    position: relative;
+    padding: 23px;
+    border: 1px solid #e7e8f2;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow:
+        0 28px 75px rgba(38, 36, 92, 0.10),
+        0 4px 15px rgba(38, 36, 92, 0.04);
+    animation: accFloat 5s ease-in-out infinite;
+}
+
+#acc-home .acc-window-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eff0f5;
+}
+
+#acc-home .acc-window-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#acc-home .acc-window-title i {
+    color: var(--acc-primary);
+}
+
+#acc-home .acc-window-dots {
+    display: flex;
+    gap: 5px;
+}
+
+#acc-home .acc-window-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d6d8e3;
+}
+
+#acc-home .acc-dashboard-intro {
+    margin: 22px 0 17px;
+}
+
+#acc-home .acc-dashboard-intro h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+#acc-home .acc-dashboard-intro p {
+    margin: 0;
+    color: var(--acc-muted);
+    font-size: 12px;
+}
+
+#acc-home .acc-preview-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 13px;
+}
+
+#acc-home .acc-score-card,
+#acc-home .acc-skill-card {
+    padding: 17px;
+    border: 1px solid #ececf5;
+    border-radius: 15px;
+    background: #ffffff;
+}
+
+#acc-home .acc-mini-label {
+    color: #7b8495;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+#acc-home .acc-score-number {
+    margin: 12px 0 8px;
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 850;
+    letter-spacing: -2px;
+    color: var(--acc-primary);
+}
+
+#acc-home .acc-score-caption {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #128765;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+#acc-home .acc-score-caption i {
+    font-size: 10px;
+}
+
+#acc-home .acc-skill-card h4 {
+    margin: 0 0 16px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+#acc-home .acc-skill {
+    margin-bottom: 13px;
+}
+
+#acc-home .acc-skill:last-child {
+    margin-bottom: 0;
+}
+
+#acc-home .acc-skill-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+    color: #596276;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+#acc-home .acc-skill-label span:last-child {
+    color: #8b92a1;
+}
+
+#acc-home .acc-skill-track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 100px;
+    background: #eeeff6;
+}
+
+#acc-home .acc-skill-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #6557ed, #9b8bff);
+}
+
+#acc-home .acc-insight {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 15px;
+    border: 1px solid #e8e5ff;
+    border-radius: 14px;
+    background: #f8f7ff;
+}
+
+#acc-home .acc-insight-icon {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #5549df;
+    background: #ebe8ff;
+}
+
+#acc-home .acc-insight strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+}
+
+#acc-home .acc-insight p {
+    margin: 0;
+    color: #747b91;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* VALUE STRIP */
+
+#acc-home .acc-value-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    padding: 27px 30px;
+    border: 1px solid #ececf4;
+    border-radius: 19px;
+    background: #ffffff;
+    box-shadow: 0 8px 35px rgba(26, 32, 70, 0.035);
+}
+
+#acc-home .acc-value-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+#acc-home .acc-value-icon {
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: #584ce4;
+    background: #f0eeff;
+    font-size: 16px;
+}
+
+#acc-home .acc-value-item strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#acc-home .acc-value-item span {
+    display: block;
+    color: var(--acc-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* FEATURES */
+
+#acc-home .acc-features-section {
+    padding-top: 105px;
+    padding-bottom: 95px;
+}
+
+#acc-home .acc-section-heading {
+    max-width: 650px;
+    margin: 0 auto 45px;
+    text-align: center;
+}
+
+#acc-home .acc-section-label {
+    display: inline-block;
+    margin-bottom: 13px;
+    color: var(--acc-primary);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+#acc-home .acc-section-heading h2 {
+    margin: 0 0 15px;
+    color: var(--acc-ink);
+    font-size: clamp(30px, 4vw, 43px);
+    line-height: 1.2;
+    font-weight: 850;
+    letter-spacing: -1.8px;
+}
+
+#acc-home .acc-section-heading p {
+    margin: 0;
+    color: var(--acc-muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+#acc-home .acc-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+#acc-home .acc-feature-card {
+    min-height: 225px;
+    padding: 27px;
+    border: 1px solid var(--acc-border);
+    border-radius: 18px;
+    background: #ffffff;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+#acc-home .acc-feature-card:hover {
+    transform: translateY(-5px);
+    border-color: #d6d1ff;
+    box-shadow: 0 18px 38px rgba(36, 33, 91, 0.07);
+}
+
+#acc-home .acc-feature-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    color: #564ae2;
+    background: #f0eeff;
+    font-size: 19px;
+}
+
+#acc-home .acc-feature-card:nth-child(2) .acc-feature-icon {
+    color: #087f8c;
+    background: #e7f8fa;
+}
+
+#acc-home .acc-feature-card:nth-child(3) .acc-feature-icon {
+    color: #b66a16;
+    background: #fff3e3;
+}
+
+#acc-home .acc-feature-card:nth-child(4) .acc-feature-icon {
+    color: #17865e;
+    background: #e7f8ef;
+}
+
+#acc-home .acc-feature-card:nth-child(5) .acc-feature-icon {
+    color: #bd4c8d;
+    background: #fcebf4;
+}
+
+#acc-home .acc-feature-card:nth-child(6) .acc-feature-icon {
+    color: #4d6cc5;
+    background: #eaf0ff;
+}
+
+#acc-home .acc-feature-card h3 {
+    margin: 0 0 11px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+#acc-home .acc-feature-card p {
+    margin: 0;
+    color: var(--acc-muted);
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+/* CAREER CTA */
+
+#acc-home .acc-cta {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 85px;
+    padding: 53px 35px;
+    border-radius: 24px;
+    text-align: center;
+    color: #ffffff;
+    background: linear-gradient(120deg, #29235f, #5146d9 65%, #7661ee);
+}
+
+#acc-home .acc-cta::before,
+#acc-home .acc-cta::after {
+    position: absolute;
+    content: "";
+    width: 240px;
+    height: 240px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+#acc-home .acc-cta::before {
+    top: -150px;
+    left: -70px;
+}
+
+#acc-home .acc-cta::after {
+    right: -60px;
+    bottom: -170px;
+    width: 320px;
+    height: 320px;
+}
+
+#acc-home .acc-cta-content {
+    position: relative;
+    z-index: 1;
+}
+
+#acc-home .acc-cta h2 {
+    margin: 0 0 13px;
+    font-size: clamp(27px, 4vw, 38px);
+    font-weight: 850;
+    letter-spacing: -1.2px;
+}
+
+#acc-home .acc-cta p {
+    max-width: 560px;
+    margin: 0 auto 25px;
+    color: #e2e0ff;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+#acc-home .acc-cta .acc-primary-btn {
+    color: #3730a3;
+    border-color: #ffffff;
+    background: #ffffff;
+    box-shadow: none;
+}
+
+/* FOOTER */
+
+#acc-home .acc-footer {
+    border-top: 1px solid #eceef4;
+    background: #ffffff;
+}
+
+#acc-home .acc-footer-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 29px;
+    padding-bottom: 29px;
+}
+
+#acc-home .acc-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+#acc-home .acc-footer-brand .acc-brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+#acc-home .acc-footer-credit {
+    color: #737c8e;
+    font-size: 12px;
+    text-align: right;
+}
+
+#acc-home .acc-footer-credit strong {
+    color: #353d50;
+}
+
+#acc-home .acc-footer-bottom {
+    padding: 15px 0;
+    border-top: 1px solid #f0f1f6;
+    color: #8a91a0;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* ANIMATIONS */
+
+@keyframes accFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+@keyframes accFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#acc-home .acc-hero-copy {
+    animation: accFadeUp 0.7s ease both;
+}
+
+#acc-home .acc-visual {
+    animation: accFadeUp 0.8s ease both;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    #acc-home .acc-hero {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding-top: 65px;
+        padding-bottom: 55px;
+    }
+
+    #acc-home .acc-hero-copy {
+        max-width: 680px;
+    }
+
+    #acc-home .acc-visual {
+        width: 100%;
+        max-width: 570px;
+        margin: 0 auto;
+    }
+
+    #acc-home .acc-feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #acc-home .acc-value-strip {
+        gap: 18px;
+        padding: 22px;
+    }
+
+    #acc-home .acc-nav-links {
+        gap: 17px;
+    }
+}
+
+@media (max-width: 640px) {
+    #acc-home .acc-container {
+        width: calc(100% - 32px);
+    }
+
+    #acc-home .acc-navbar {
+        min-height: 70px;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 15px 0;
+    }
+
+    #acc-home .acc-brand {
+        font-size: 16px;
+    }
+
+    #acc-home .acc-brand-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    #acc-home .acc-nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid #f0f1f6;
+    }
+
+    #acc-home .acc-nav-links a {
+        font-size: 11px;
+    }
+
+    #acc-home .acc-nav-cta {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    #acc-home .acc-hero {
+        padding-top: 48px;
+    }
+
+    #acc-home .acc-hero h1 {
+        font-size: clamp(37px, 10vw, 49px);
+        letter-spacing: -2px;
+    }
+
+    #acc-home .acc-hero-description {
+        font-size: 14px;
+    }
+
+    #acc-home .acc-primary-btn,
+    #acc-home .acc-secondary-btn {
+        min-height: 47px;
+        padding: 0 15px;
+        font-size: 12px;
+    }
+
+    #acc-home .acc-dashboard {
+        padding: 15px;
+        border-radius: 18px;
+    }
+
+    #acc-home .acc-preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #acc-home .acc-score-card,
+    #acc-home .acc-skill-card {
+        padding: 15px;
+    }
+
+    #acc-home .acc-score-number {
+        font-size: 35px;
+    }
+
+    #acc-home .acc-value-strip {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 23px;
+    }
+
+    #acc-home .acc-features-section {
+        padding-top: 75px;
+        padding-bottom: 65px;
+    }
+
+    #acc-home .acc-section-heading {
+        margin-bottom: 30px;
+    }
+
+    #acc-home .acc-section-heading h2 {
+        letter-spacing: -1px;
+    }
+
+    #acc-home .acc-feature-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    #acc-home .acc-feature-card {
+        min-height: auto;
+        padding: 23px;
+    }
+
+    #acc-home .acc-feature-icon {
+        margin-bottom: 17px;
+    }
+
+    #acc-home .acc-cta {
+        margin-bottom: 60px;
+        padding: 40px 20px;
+        border-radius: 19px;
+    }
+
+    #acc-home .acc-footer-main {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #acc-home .acc-footer-credit {
+        text-align: left;
+        line-height: 1.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #acc-home *,
+    #acc-home *::before,
+    #acc-home *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+
+<div id="acc-home">
+
+    <!-- NAVIGATION -->
+
+    <div class="acc-container">
+
+        <nav class="acc-navbar" aria-label="Main navigation">
+
+            <a href="#acc-top" class="acc-brand">
+                <span class="acc-brand-icon">
+                    <i class="fa-solid fa-rocket"></i>
+                </span>
+                <span>AI Career Copilot</span>
+            </a>
+
+            <ul class="acc-nav-links">
+                <li><a href="#acc-top">Home</a></li>
+                <li><a href="#acc-features">Features</a></li>
+                <li><a href="#acc-preview">How It Works</a></li>
+                <li><a href="#acc-contact">About</a></li>
+            </ul>
+
+            <a href="#acc-features" class="acc-nav-cta">
+                Explore Platform
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </nav>
+
+        <!-- HERO SECTION -->
+
+        <section class="acc-hero" id="acc-top">
+
+            <div class="acc-hero-copy">
+
+                <div class="acc-eyebrow">
+                    <span class="acc-eyebrow-dot"></span>
+                    Your Personal AI Career Assistant
+                </div>
+
+                <h1>
+                    Your Next Career Move Starts
+                    <span class="acc-gradient-text">Here.</span>
+                </h1>
+
+                <p class="acc-hero-description">
+                    Make your next career move with confidence.
+                    Analyze your resume, uncover skill gaps, prepare
+                    for interviews, and discover new ways to grow —
+                    all in one intelligent platform.
+                </p>
+
+                <div class="acc-hero-actions">
+
+                    <form
+                        action="{{ url_for('upload') }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        id="acc-upload-form"
+                    >
+
+                        <input
+                            type="file"
+                            name="resume"
+                            id="acc-resume"
+                            accept=".pdf,application/pdf"
+                            required
+                            hidden
+                        >
+
+                        <button
+                            type="button"
+                            class="acc-primary-btn"
+                            id="acc-upload-button"
+                        >
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            Analyze My Resume
+                        </button>
+
+                    </form>
+
+                    <a href="#acc-features" class="acc-secondary-btn">
+                        <i class="fa-solid fa-compass"></i>
+                        Explore Features
+                    </a>
+
+                </div>
+
+                <div class="acc-upload-note">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    PDF resume supported. Review the privacy policy
+                    before uploading sensitive information.
+                </div>
 
             </div>
 
-            <h1>
+            <!-- PRODUCT PREVIEW -->
 
-                Build Your Career With AI
+            <div class="acc-visual" id="acc-preview">
 
-            </h1>
+                <div class="acc-visual-glow"></div>
 
-            <p>
+                <div class="acc-dashboard">
 
-                Analyze your resume, improve ATS score,
-                practice AI interviews, receive career
-                roadmaps and land your dream job.
+                    <div class="acc-window-header">
 
-            </p>
+                        <div class="acc-window-title">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            Career Insights
+                        </div>
 
-            <div class="hero-buttons">
+                        <div class="acc-window-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
 
-<form action="/upload" method="POST" enctype="multipart/form-data">
+                    </div>
 
-<input
-type="file"
-name="resume"
-id="resume"
-accept=".pdf"
-required
-style="display:none;"
-onchange="this.form.submit()"
->
+                    <div class="acc-dashboard-intro">
+                        <h3>Your career, made clearer.</h3>
+                        <p>A preview of the insights you can explore.</p>
+                    </div>
 
-<button
-type="button"
-class="primary-btn"
-onclick="document.getElementById('resume').click();"
->
+                    <div class="acc-preview-grid">
 
-<i class="fa-solid fa-upload"></i>
+                        <div class="acc-score-card">
 
-Upload Resume
+                            <span class="acc-mini-label">
+                                Resume Analysis
+                            </span>
 
-</button>
+                            <div class="acc-score-number">
+                                <i
+                                    class="fa-solid fa-file-lines"
+                                    style="font-size: 25px;"
+                                ></i>
+                            </div>
 
-</form>
+                            <span class="acc-score-caption">
+                                <i class="fa-solid fa-check-circle"></i>
+                                AI-powered insights
+                            </span>
 
-<button class="secondary-btn">
+                        </div>
 
-<i class="fa-solid fa-play"></i>
+                        <div class="acc-skill-card">
 
-Watch Demo
+                            <h4>Skills & Opportunities</h4>
 
-</button>
+                            <div class="acc-skill">
+                                <div class="acc-skill-label">
+                                    <span>Technical Skills</span>
+                                    <span><i class="fa-solid fa-code"></i></span>
+                                </div>
+                                <div class="acc-skill-track">
+                                    <div
+                                        class="acc-skill-fill"
+                                        style="width: 88%;"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="acc-skill">
+                                <div class="acc-skill-label">
+                                    <span>Career Planning</span>
+                                    <span><i class="fa-solid fa-route"></i></span>
+                                </div>
+                                <div class="acc-skill-track">
+                                    <div
+                                        class="acc-skill-fill"
+                                        style="width: 72%;"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="acc-skill">
+                                <div class="acc-skill-label">
+                                    <span>Interview Preparation</span>
+                                    <span><i class="fa-solid fa-comments"></i></span>
+                                </div>
+                                <div class="acc-skill-track">
+                                    <div
+                                        class="acc-skill-fill"
+                                        style="width: 80%;"
+                                    ></div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="acc-insight">
+
+                        <div class="acc-insight-icon">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+
+                        <div>
+                            <strong>Turn insights into action</strong>
+                            <p>
+                                Discover opportunities to improve your resume,
+                                strengthen your skills, and prepare for your
+                                next career opportunity.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- VALUE PROPOSITION -->
+
+        <section class="acc-value-strip" aria-label="Platform benefits">
+
+            <div class="acc-value-item">
+
+                <div class="acc-value-icon">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                </div>
+
+                <div>
+                    <strong>Resume Insights</strong>
+                    <span>Understand your resume better.</span>
+                </div>
+
+            </div>
+
+            <div class="acc-value-item">
+
+                <div class="acc-value-icon">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+
+                <div>
+                    <strong>AI-Powered Guidance</strong>
+                    <span>Get practical career suggestions.</span>
+                </div>
+
+            </div>
+
+            <div class="acc-value-item">
+
+                <div class="acc-value-icon">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+
+                <div>
+                    <strong>Career Preparation</strong>
+                    <span>Prepare for your next opportunity.</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FEATURES -->
+
+        <section class="acc-features-section" id="acc-features">
+
+            <div class="acc-section-heading">
+
+                <span class="acc-section-label">
+                    Everything in One Place
+                </span>
+
+                <h2>
+                    Smarter Tools for Your
+                    <span class="acc-gradient-text">Career Journey.</span>
+                </h2>
+
+                <p>
+                    From understanding your resume to preparing for
+                    interviews, explore tools designed to help you take
+                    the next step in your professional journey.
+                </p>
+
+            </div>
+
+            <div class="acc-feature-grid">
+
+                <article class="acc-feature-card">
+
+                    <div class="acc-feature-icon">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+
+                    <h3>AI Resume Analyzer</h3>
+
+                    <p>
+                        Upload your resume and receive personalized
+                        insights into your strengths, skills, and
+                        areas for improvement.
+                    </p>
+
+                </article>
+
+                <article class="acc-feature-card">
+
+                    <div class="acc-feature-icon">
+                        <i class="fa-solid fa-chart-simple"></i>
+                    </div>
+
+                    <h3>ATS & Resume Insights</h3>
+
+                    <p>
+                        Understand resume compatibility, identify
+                        missing skills, and discover opportunities
+                        to improve your application.
+                    </p>
+
+                </article>
+
+                <article class="acc-feature-card">
+
+                    <div class="acc-feature-icon">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                    </div>
+
+                    <h3>AI Mock Interviews</h3>
+
+                    <p>
+                        Practice interview questions and use
+                        AI-generated feedback to identify areas
+                        where you can improve.
+                    </p>
+
+                </article>
+
+                <article class="acc-feature-card">
+
+                    <div class="acc-feature-icon">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+
+                    <h3>Job Description Matching</h3>
+
+                    <p>
+                        Compare your resume with a job description
+                        to explore matching skills, missing keywords,
+                        and potential gaps.
+                    </p>
+
+                </article>
+
+                <article class="acc-feature-card">
+
+                    <div class="acc-feature-icon">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+
+                    <h3>AI Career Coach</h3>
+
+                    <p>
+                        Explore career-related questions and get
+                        guidance on skills, job preparation, and
+                        your next learning steps.
+                    </p>
+
+                </article>
+
+                <article class="acc-feature-card">
+
+                    <div class="acc-feature-icon">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+
+                    <h3>Downloadable Reports</h3>
+
+                    <p>
+                        Keep a downloadable PDF copy of your
+                        resume analysis and use its recommendations
+                        as a starting point for improvement.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- CALL TO ACTION -->
+
+        <section class="acc-cta" id="acc-contact">
+
+            <div class="acc-cta-content">
+
+                <h2>
+                    Your Future Deserves a Better Plan.
+                </h2>
+
+                <p>
+                    Take the first step toward a stronger resume,
+                    better interview preparation, and a clearer
+                    career direction.
+                </p>
+
+                <button
+                    type="button"
+                    class="acc-primary-btn"
+                    id="acc-bottom-upload"
+                >
+                    <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                    Get Started
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <footer class="acc-footer">
+
+        <div class="acc-container">
+
+            <div class="acc-footer-main">
+
+                <a href="#acc-top" class="acc-footer-brand">
+                    <span class="acc-brand-icon">
+                        <i class="fa-solid fa-rocket"></i>
+                    </span>
+                    <span>AI Career Copilot</span>
+                </a>
+
+                <div class="acc-footer-credit">
+                    An AI-powered career platform<br>
+                    <strong>Built by Mayank Rinhayat</strong>
+                </div>
+
+            </div>
+
+            <div class="acc-footer-bottom">
+                © 2026 AI Career Copilot. All rights reserved.
+            </div>
+
+        </div>
+
+    </footer>
 
 </div>
 
-        </div>
-
-    </section>
-
-</div>
-
-<section class="dashboard-preview container">
-
-    <div class="dashboard-card glass">
-
-        <div class="dashboard-header">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-        </div>
-
-        <div class="dashboard-body">
-
-            <div class="score-box">
-                <h3>ATS Score</h3>
-                <h1>92%</h1>
-            </div>
-
-            <div class="skills-box">
-
-                <h3>Top Skills</h3>
-
-                <div class="skill">
-                    <span>Python</span>
-                    <div class="bar">
-                        <div style="width:90%"></div>
-                    </div>
-                </div>
-
-                <div class="skill">
-                    <span>Java</span>
-                    <div class="bar">
-                        <div style="width:80%"></div>
-                    </div>
-                </div>
-
-                <div class="skill">
-                    <span>SQL</span>
-                    <div class="bar">
-                        <div style="width:75%"></div>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<section class="stats container">
-
-    <div class="stat-card glass">
-
-        <h2>10K+</h2>
-
-        <p>Resumes Analysed</p>
-
-    </div>
-
-    <div class="stat-card glass">
-
-        <h2>95%</h2>
-
-        <p>ATS Accuracy</p>
-
-    </div>
-
-    <div class="stat-card glass">
-
-        <h2>24/7</h2>
-
-        <p>AI Support</p>
-
-    </div>
-
-</section>
-
-<!-- ================= FEATURES ================= -->
-
-<section class="features container">
-
-    <h2 class="section-title">
-
-        Powerful AI Features
-
-    </h2>
-
-    <div class="feature-grid">
-
-        <div class="feature-card glass">
-
-            <i class="fa-solid fa-file-lines"></i>
-
-            <h3>Resume Analyzer</h3>
-
-            <p>
-
-                Upload your resume and receive an AI-powered analysis with actionable suggestions.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card glass">
-
-            <i class="fa-solid fa-chart-line"></i>
-
-            <h3>ATS Score Checker</h3>
-
-            <p>
-
-                Check ATS compatibility and discover missing keywords instantly.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card glass">
-
-            <i class="fa-solid fa-robot"></i>
-
-            <h3>AI Mock Interview</h3>
-
-            <p>
-
-                Practice technical and HR interviews with Gemini AI.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card glass">
-
-            <i class="fa-solid fa-road"></i>
-
-            <h3>Career Roadmap</h3>
-
-            <p>
-
-                Get a personalized roadmap to achieve your career goals.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card glass">
-
-            <i class="fa-solid fa-briefcase"></i>
-
-            <h3>Job Recommendations</h3>
-
-            <p>
-
-                Discover jobs that match your skills and profile.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card glass">
-
-            <i class="fa-solid fa-file-pdf"></i>
-
-            <h3>Download PDF Report</h3>
-
-            <p>
-
-                Export your complete AI analysis into a professional PDF report.
-
-            </p>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<footer>
-
-    <p>
-
-        © 2026 AI Career Copilot • Built with ❤️ using Flask & Gemini AI
-
-    </p>
-
-</footer>
+<script>
+(function () {
+    const resumeInput = document.getElementById("acc-resume");
+    const uploadForm = document.getElementById("acc-upload-form");
+    const uploadButton = document.getElementById("acc-upload-button");
+    const bottomButton = document.getElementById("acc-bottom-upload");
+
+    if (!resumeInput || !uploadForm || !uploadButton) {
+        return;
+    }
+
+    uploadButton.addEventListener("click", function () {
+        resumeInput.click();
+    });
+
+    if (bottomButton) {
+        bottomButton.addEventListener("click", function () {
+            resumeInput.click();
+        });
+    }
+
+    resumeInput.addEventListener("change", function () {
+        if (!resumeInput.files || !resumeInput.files.length) {
+            return;
+        }
+
+        const file = resumeInput.files[0];
+
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+            alert("Please select a PDF resume.");
+            resumeInput.value = "";
+            return;
+        }
+
+        uploadButton.disabled = true;
+        uploadButton.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin"></i> Uploading Resume...';
+
+        uploadForm.submit();
+    });
+})();
+</script>
 
 {% endblock %}

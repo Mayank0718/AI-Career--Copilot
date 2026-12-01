@@ -1,530 +1,388 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "app_layout.html" %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Resume vs JD Match | AI Career Copilot{% endblock %}
+{% block page_title %}Resume vs Job Description Match{% endblock %}
 
-    <title>Job Match | AI Career Copilot</title>
+{% block extra_css %}
+<style>
+    .jm-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 22px;
+        align-items: start;
+    }
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet">
+    .jm-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 26px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.03);
+    }
 
-    <style>
+    .card-title-row {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 14px;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Poppins, sans-serif;
+    .card-title-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+    }
+
+    .card-title-row h2 {
+        font-size: 16.5px;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .jm-subtitle {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.65;
+        margin-bottom: 16px;
+    }
+
+    .jd-textarea {
+        width: 100%;
+        min-height: 280px;
+        padding: 15px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        color: var(--ink);
+        font-size: 13.5px;
+        line-height: 1.7;
+        resize: vertical;
+        outline: none;
+        transition: 0.15s;
+    }
+
+    .jd-textarea:focus {
+        background: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(80, 70, 229, 0.1);
+    }
+
+    .btn-submit-jd {
+        margin-top: 16px;
+        width: 100%;
+        height: 46px;
+        border-radius: 12px;
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        box-shadow: 0 6px 18px rgba(80, 70, 229, 0.22);
+        transition: 0.2s;
+    }
+
+    .btn-submit-jd:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+    }
+
+    /* RESULT PANEL */
+    .score-banner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 20px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f8f7ff 0%, #eef2ff 100%);
+        border: 1px solid #e0ddff;
+        margin-bottom: 20px;
+    }
+
+    .match-ring {
+        --pct: {{ result.match_score if result else 0 }};
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        background: conic-gradient(var(--primary) calc(var(--pct) * 1%), #dde1ff 0);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        position: relative;
+    }
+
+    .match-ring::before {
+        content: "";
+        position: absolute;
+        inset: 9px;
+        border-radius: 50%;
+        background: #ffffff;
+    }
+
+    .match-ring span {
+        position: relative;
+        z-index: 1;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--ink);
+    }
+
+    .score-banner-text h3 {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 5px;
+    }
+
+    .score-banner-text p {
+        font-size: 13px;
+        color: var(--ink-secondary);
+        line-height: 1.6;
+    }
+
+    .coverage-bar-wrap {
+        margin-bottom: 20px;
+    }
+
+    .coverage-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-secondary);
+        margin-bottom: 7px;
+    }
+
+    .coverage-track {
+        height: 8px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        overflow: hidden;
+    }
+
+    .coverage-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #5046e5, #8b5cf6);
+    }
+
+    .result-section {
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .result-section h4 {
+        font-size: 12.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 10px;
+    }
+
+    .pill-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .pill-match {
+        padding: 5px 11px;
+        border-radius: 8px;
+        background: var(--success-bg);
+        color: var(--success);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .pill-miss {
+        padding: 5px 11px;
+        border-radius: 8px;
+        background: #fff1f2;
+        color: #be123c;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .suggestion-list {
+        list-style: none;
+        display: grid;
+        gap: 9px;
+    }
+
+    .suggestion-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 11px 13px;
+        border-radius: 11px;
+        background: #f8fafc;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--ink-secondary);
+    }
+
+    .suggestion-list li i {
+        color: var(--primary);
+        margin-top: 3px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 56px 24px;
+    }
+
+    .empty-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        margin: 0 auto 14px;
+    }
+
+    .empty-state h3 {
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        font-size: 13px;
+        color: var(--muted);
+        max-width: 340px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 960px) {
+        .jm-grid {
+            grid-template-columns: 1fr;
         }
-
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #081120, #111827, #312E81);
-            color: white;
-            padding: 45px 20px;
-        }
-
-        .container {
-            max-width: 1150px;
-            margin: auto;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .header h1 {
-            font-size: 48px;
-            font-weight: 800;
-
-            background: linear-gradient(90deg, #60A5FA, #A855F7);
-            -webkit-background-clip: text;
-            color: transparent;
-
-            margin-bottom: 12px;
-        }
-
-        .header p {
-            color: #CBD5E1;
-            font-size: 17px;
-        }
-
-        .card {
-            background: rgba(255,255,255,0.07);
-            border: 1px solid rgba(255,255,255,0.1);
-
-            backdrop-filter: blur(15px);
-
-            border-radius: 24px;
-            padding: 35px;
-
-            margin-bottom: 25px;
-
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-        }
-
-        .card h2 {
-            font-size: 22px;
-            margin-bottom: 20px;
-        }
-
-        .label {
-            display: block;
-            margin-bottom: 10px;
-
-            color: #E2E8F0;
-            font-weight: 600;
-        }
-
-        textarea {
-            width: 100%;
-            min-height: 230px;
-
-            resize: vertical;
-
-            background: #0F172A;
-
-            border: 1px solid rgba(255,255,255,0.15);
-
-            border-radius: 15px;
-
-            padding: 20px;
-
-            color: white;
-
-            font-size: 15px;
-
-            outline: none;
-
-            transition: 0.3s;
-        }
-
-        textarea:focus {
-            border-color: #7C3AED;
-
-            box-shadow:
-                0 0 20px rgba(124,58,237,0.25);
-        }
-
-        textarea::placeholder {
-            color: #64748B;
-        }
-
-        .btn {
-            margin-top: 20px;
-
-            padding: 15px 32px;
-
-            border: none;
-
-            border-radius: 14px;
-
-            background:
-                linear-gradient(90deg, #2563EB, #7C3AED);
-
-            color: white;
-
-            font-size: 16px;
-
-            font-weight: 600;
-
-            cursor: pointer;
-
-            transition: 0.3s;
-        }
-
-        .btn:hover {
-            transform: translateY(-3px);
-
-            box-shadow:
-                0 12px 30px rgba(124,58,237,0.4);
-        }
-
-        .info-grid {
-            display: grid;
-
-            grid-template-columns:
-                repeat(auto-fit, minmax(220px, 1fr));
-
-            gap: 20px;
-
-            margin-top: 25px;
-        }
-
-        .info-box {
-            background: #0F172A;
-
-            border-radius: 18px;
-
-            padding: 25px;
-
-            border: 1px solid rgba(255,255,255,0.08);
-        }
-
-        .info-box .icon {
-            font-size: 30px;
-            margin-bottom: 12px;
-        }
-
-        .info-box h3 {
-            margin-bottom: 8px;
-        }
-
-        .info-box p {
-            color: #94A3B8;
-            line-height: 1.6;
-            font-size: 14px;
-        }
-
-        .navigation {
-            display: flex;
-
-            gap: 15px;
-
-            flex-wrap: wrap;
-
-            margin-top: 25px;
-        }
-
-        .nav-btn {
-            text-decoration: none;
-
-            padding: 13px 25px;
-
-            border-radius: 12px;
-
-            color: white;
-
-            border: 1px solid rgba(255,255,255,0.15);
-
-            transition: 0.3s;
-        }
-
-        .nav-btn:hover {
-            background: rgba(255,255,255,0.08);
-
-            transform: translateY(-2px);
-        }
-
-        .footer {
-            text-align: center;
-
-            margin-top: 35px;
-
-            color: #94A3B8;
-        }
-
-        @media(max-width: 768px) {
-
-            body {
-                padding: 25px 15px;
-            }
-
-            .header h1 {
-                font-size: 35px;
-            }
-
-            .card {
-                padding: 22px;
-            }
-
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-
-<div class="container">
-
-
-    <!-- Header -->
-
-    <div class="header">
-
-        <h1>🎯 Resume vs Job Match</h1>
-
-        <p>
-            Discover how well your resume matches a target job using AI
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jm-grid">
+    <!-- LEFT: JOB DESCRIPTION INPUT -->
+    <section class="jm-card">
+        <div class="card-title-row">
+            <div class="card-title-icon"><i class="fa-solid fa-file-contract"></i></div>
+            <h2>Target Job Description</h2>
+        </div>
+        <p class="jm-subtitle">
+            Paste the full job description below. Gemini AI will compare it against your uploaded resume to calculate skill alignment and keyword gaps.
         </p>
 
-    </div>
-
-
-    <!-- Job Description Form -->
-
-    <div class="card">
-
-        <h2>📋 Paste Job Description</h2>
-
-        <form method="POST">
-
-            <label class="label">
-                Job Description
-            </label>
-
-            <textarea
-                name="job_description"
-                placeholder="Paste the complete job description here..."
-                required
-            ></textarea>
-
-            <button type="submit" class="btn">
-                🤖 Analyze Job Match
+        <form method="POST" action="/job-match" onsubmit="showMatchLoading()">
+            <textarea name="job_description" class="jd-textarea" placeholder="Paste job title, responsibilities, and required skills here..." required>{{ job_description }}</textarea>
+            <button type="submit" class="btn-submit-jd" id="matchSubmitBtn">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Resume Fit
             </button>
-
         </form>
+    </section>
 
-    </div>
-
-
-    <!-- Features -->
-
-    <div class="card">
-
-        <h2>🧠 What AI Will Analyze</h2>
-
-        <div class="info-grid">
-
-            <div class="info-box">
-
-                <div class="icon">📊</div>
-
-                <h3>Match Score</h3>
-
-                <p>
-                    Get an overall compatibility score between your resume
-                    and the target job.
-                </p>
-
+    <!-- RIGHT: MATCH ANALYSIS RESULTS -->
+    <section class="jm-card">
+        {% if result %}
+        <div class="score-banner">
+            <div class="match-ring">
+                <span>{{ result.match_score }}%</span>
             </div>
-
-
-            <div class="info-box">
-
-                <div class="icon">✅</div>
-
-                <h3>Matching Skills</h3>
-
-                <p>
-                    Identify the skills and technologies already present
-                    in your resume.
-                </p>
-
+            <div class="score-banner-text">
+                <h3>Overall Role Fit Score</h3>
+                <p>{{ result.role_fit }}</p>
             </div>
-
-
-            <div class="info-box">
-
-                <div class="icon">❌</div>
-
-                <h3>Missing Skills</h3>
-
-                <p>
-                    Find important skills mentioned in the job description
-                    that your resume lacks.
-                </p>
-
-            </div>
-
-
-            <div class="info-box">
-
-                <div class="icon">💡</div>
-
-                <h3>AI Suggestions</h3>
-
-                <p>
-                    Receive practical recommendations to improve your
-                    resume for the selected role.
-                </p>
-
-            </div>
-
         </div>
 
-    </div>
+        {% if result.keyword_coverage is defined %}
+        <div class="coverage-bar-wrap">
+            <div class="coverage-top">
+                <span>ATS Keyword Coverage</span>
+                <span>{{ result.keyword_coverage }}%</span>
+            </div>
+            <div class="coverage-track">
+                .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+}
 
-    {% if result %}
-
-<div class="card">
-
-    <h2>📊 Job Match Results</h2>
-
-    <div class="info-grid">
-
-        <div class="info-box">
-            <div class="icon">🎯</div>
-            <h3>Match Score</h3>
-            <p style="font-size:32px; font-weight:800; color:#60A5FA;">
-                {{ result.match_score }}%
-            </p>
+.status-dot.pending {
+    background: #f59e0b;
+}
         </div>
 
-        <div class="info-box">
-            <div class="icon">👤</div>
-            <h3>Role Fit</h3>
-            <p>
-                {{ result.role_fit }}
-            </p>
+
+        {% endif %}
+
+        <div class="result-section">
+            <h4>Matching Skills & Keywords</h4>
+            <div class="pill-wrap">
+                {% for s in result.matching_skills %}
+                <span class="pill-match"><i class="fa-solid fa-check"></i> {{ s }}</span>
+                {% else %}
+                <span style="font-size:13px; color:var(--muted);">No direct skill matches detected.</span>
+                {% endfor %}
+            </div>
         </div>
 
-    </div>
+        <div class="result-section">
+            <h4>Missing Skills & Keyword Gaps</h4>
+            <div class="pill-wrap">
+                {% for s in result.missing_skills %}
+                <span class="pill-miss">+ {{ s }}</span>
+                {% endfor %}
+                {% for k in result.keyword_gaps %}
+                <span class="pill-miss">+ {{ k }}</span>
+                {% endfor %}
+            </div>
+        </div>
 
-
-    <div class="info-box" style="margin-top:20px;">
-
-        <div class="icon">✅</div>
-
-        <h3>Matching Skills</h3>
-
-        <ul style="padding-left:25px; line-height:1.8; color:#CBD5E1;">
-
-            {% for skill in result.matching_skills %}
-                <li>{{ skill }}</li>
-            {% endfor %}
-
-        </ul>
-
-    </div>
-
-
-    <div class="info-box" style="margin-top:20px;">
-
-        <div class="icon">❌</div>
-
-        <h3>Missing Skills</h3>
-
-        <ul style="padding-left:25px; line-height:1.8; color:#CBD5E1;">
-
-            {% for skill in result.missing_skills %}
-                <li>{{ skill }}</li>
-            {% endfor %}
-
-        </ul>
-
-    </div>
-
-    <div class="info-box" style="margin-top:20px;">
-
-    <div class="icon">📊</div>
-
-    <h3>Keyword Coverage</h3>
-
-    <p style="font-size:32px; font-weight:800; color:#60A5FA;">
-        {{ result.keyword_coverage }}%
-    </p>
-
+        <div class="result-section">
+            <h4>Actionable Resume Tailoring Tips</h4>
+            <ul class="suggestion-list">
+                {% for tip in result.suggestions %}
+                <li><i class="fa-solid fa-lightbulb"></i><span>{{ tip }}</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fa-solid fa-bullseye"></i></div>
+            <h3>Ready to Benchmark Your Resume</h3>
+            <p>Paste any job description on the left to see your match score, missing keywords, and tailoring checklist.</p>
+        </div>
+        {% endif %}
+    </section>
 </div>
+{% endblock %}
 
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.coverage-fill[data-width]').forEach(bar => {
+        bar.style.width = `${bar.dataset.width}%`;
+    });
 
-<div class="info-box" style="margin-top:20px;">
-
-    <div class="icon">🟢</div>
-
-    <h3>Matched Keywords</h3>
-
-    <ul style="padding-left:25px; line-height:1.8; color:#CBD5E1;">
-
-        {% for keyword in result.matched_keywords %}
-            <li>{{ keyword }}</li>
-        {% endfor %}
-
-    </ul>
-
-</div>
-
-
-<div class="info-box" style="margin-top:20px;">
-
-    <div class="icon">⭐</div>
-
-    <h3>Important Keywords</h3>
-
-    <ul style="padding-left:25px; line-height:1.8; color:#CBD5E1;">
-
-        {% for keyword in result.important_keywords %}
-            <li>{{ keyword }}</li>
-        {% endfor %}
-
-    </ul>
-
-</div>
-
-    <div class="info-box" style="margin-top:20px;">
-
-        <div class="icon">🔑</div>
-
-        <h3>Keyword Gaps</h3>
-
-        <ul style="padding-left:25px; line-height:1.8; color:#CBD5E1;">
-
-            {% for keyword in result.keyword_gaps %}
-                <li>{{ keyword }}</li>
-            {% endfor %}
-
-        </ul>
-
-    </div>
-
-
-    <div class="info-box" style="margin-top:20px;">
-
-        <div class="icon">💡</div>
-
-        <h3>AI Suggestions</h3>
-
-        <ul style="padding-left:25px; line-height:1.8; color:#CBD5E1;">
-
-            {% for suggestion in result.suggestions %}
-                <li>{{ suggestion }}</li>
-            {% endfor %}
-
-        </ul>
-
-    </div>
-
-</div>
-
-{% endif %}
-
-    <!-- Navigation -->
-
-    <div class="navigation">
-
-        <a href="/" class="nav-btn">
-            🏠 Home
-        </a>
-
-        <a href="/dashboard" class="nav-btn">
-            📊 Dashboard
-        </a>
-
-        <a href="/mock-interview" class="nav-btn">
-            🎤 Mock Interview
-        </a>
-
-        <a href="/chat" class="nav-btn">
-            💬 AI Career Coach
-        </a>
-
-    </div>
-
-
-    <div class="footer">
-
-        Made with ❤️ using Flask + Gemini AI
-
-    </div>
-
-
-</div>
-
-</body>
-
-</html>
+    function showMatchLoading() {
+        const btn = document.getElementById('matchSubmitBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Comparing Resume & JD...';
+    }
+</script>
+{% endblock %}

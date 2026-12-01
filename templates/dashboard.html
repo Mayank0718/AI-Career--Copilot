@@ -1,412 +1,440 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "app_layout.html" %}
 
-<head>
+{% block title %}Dashboard | AI Career Copilot{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block extra_css %}
+<style>
+    /* WELCOME BANNER */
+    .dash-banner {
+        background: linear-gradient(135deg, #ffffff 0%, #f4f3ff 100%);
+        border: 1px solid #e3e0ff;
+        border-radius: 20px;
+        padding: 30px;
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 28px;
+        align-items: center;
+        margin-bottom: 26px;
+        box-shadow: 0 10px 30px rgba(80, 70, 229, 0.04);
+    }
 
-    <title>AI Career Copilot | Dashboard</title>
+    .dash-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #ebe9ff;
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet">
+    .dash-banner h1 {
+        font-size: clamp(24px, 3vw, 32px);
+        font-weight: 800;
+        letter-spacing: -0.8px;
+        color: var(--ink);
+        line-height: 1.2;
+        margin-bottom: 10px;
+    }
 
-    <style>
+    .dash-banner p {
+        font-size: 13.5px;
+        color: var(--muted);
+        line-height: 1.75;
+        max-width: 540px;
+        margin-bottom: 20px;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Poppins, sans-serif;
+    .dash-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .btn-dash-primary {
+        padding: 11px 20px;
+        border-radius: 11px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 6px 16px rgba(80, 70, 229, 0.22);
+        transition: 0.2s;
+    }
+
+    .btn-dash-primary:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .btn-dash-secondary {
+        padding: 11px 18px;
+        border-radius: 11px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+
+    .btn-dash-secondary:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    /* QUICK UPLOAD DROPZONE */
+    .quick-upload-box {
+        background: #ffffff;
+        border: 1.5px dashed #c7c2ff;
+        border-radius: 16px;
+        padding: 24px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .quick-upload-box:hover {
+        border-color: var(--primary);
+        background: #faf9ff;
+        transform: translateY(-2px);
+    }
+
+    .upload-icon-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        margin: 0 auto 12px;
+    }
+
+    .quick-upload-box h3 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 4px;
+    }
+
+    .quick-upload-box span {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 14px;
+    }
+
+    .upload-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 9px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* WORKFLOW STEPS STRIP */
+    .workflow-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .step-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .step-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-size: 13px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    .step-card h4 {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 3px;
+    }
+
+    .step-card p {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.55;
+    }
+
+    /* SECTION HEADER */
+    .section-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .section-top h2 {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+        color: var(--ink);
+    }
+
+    .section-top span {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    /* TOOLS GRID */
+    .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    .tool-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.2s ease;
+    }
+
+    .tool-card:hover {
+        border-color: #c7c2ff;
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .tool-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        margin-bottom: 16px;
+    }
+
+    .icon-indigo { background: #eef2ff; color: #4f46e5; }
+    .icon-emerald { background: #ecfdf5; color: #059669; }
+    .icon-cyan { background: #ecfeff; color: #0891b2; }
+    .icon-amber { background: #fffbeb; color: #d97706; }
+    .icon-violet { background: #f5f3ff; color: #7c3aed; }
+
+    .tool-card h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 8px;
+    }
+
+    .tool-card p {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 20px;
+        flex: 1;
+    }
+
+    .tool-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .tool-action i {
+        transition: transform 0.15s ease;
+    }
+
+    .tool-card:hover .tool-action i {
+        transform: translateX(4px);
+    }
+
+    @media (max-width: 1024px) {
+        .dash-banner {
+            grid-template-columns: 1fr;
         }
-
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #081120, #111827, #312E81);
-            color: white;
-            padding: 45px 20px;
+        .workflow-strip {
+            grid-template-columns: 1fr;
         }
-
-        .container {
-            max-width: 1200px;
-            margin: auto;
+        .tools-grid {
+            grid-template-columns: repeat(2, 1fr);
         }
+    }
 
-        .header {
-            text-align: center;
-            margin-bottom: 45px;
+    @media (max-width: 640px) {
+        .tools-grid {
+            grid-template-columns: 1fr;
         }
-
-        .header h1 {
-            font-size: 50px;
-            font-weight: 800;
-
-            background: linear-gradient(90deg, #60A5FA, #A855F7);
-            -webkit-background-clip: text;
-            color: transparent;
-
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            color: #CBD5E1;
-            font-size: 17px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 25px;
-        }
-
-        .card {
-            background: rgba(255,255,255,0.07);
-
-            border: 1px solid rgba(255,255,255,0.1);
-
-            backdrop-filter: blur(15px);
-
-            border-radius: 22px;
-
-            padding: 30px;
-
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-
-            transition: 0.3s;
-        }
-
-        .card:hover {
-            transform: translateY(-7px);
-
-            box-shadow:
-                0 20px 50px rgba(124,58,237,0.25);
-        }
-
-        .icon {
-            font-size: 40px;
-            margin-bottom: 18px;
-        }
-
-        .card h2 {
-            font-size: 22px;
-            margin-bottom: 10px;
-        }
-
-        .card p {
-            color: #94A3B8;
-            line-height: 1.7;
-            font-size: 14px;
-        }
-
-        .btn {
-            display: inline-block;
-
-            margin-top: 20px;
-
-            padding: 12px 22px;
-
-            border-radius: 12px;
-
-            text-decoration: none;
-
-            color: white;
-
-            font-size: 14px;
-
-            font-weight: 600;
-
-            background: linear-gradient(90deg, #2563EB, #7C3AED);
-
-            transition: 0.3s;
-        }
-
-        .btn:hover {
-            transform: translateY(-3px);
-
-            box-shadow:
-                0 10px 25px rgba(124,58,237,0.4);
-        }
-
-        .stats {
-            margin-top: 30px;
-
-            display: grid;
-
-            grid-template-columns:
-                repeat(auto-fit, minmax(200px, 1fr));
-
-            gap: 20px;
-        }
-
-        .stat {
-            background: #0F172A;
-
-            border-radius: 18px;
-
-            padding: 25px;
-
-            text-align: center;
-
-            border: 1px solid rgba(255,255,255,0.08);
-        }
-
-        .stat-number {
-            font-size: 35px;
-            font-weight: 800;
-
-            background: linear-gradient(90deg, #60A5FA, #A855F7);
-
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-
-        .stat-label {
-            color: #94A3B8;
-            font-size: 14px;
-            margin-top: 5px;
-        }
-
-        .navigation {
-            margin-top: 35px;
-
-            display: flex;
-
-            justify-content: center;
-
-            gap: 15px;
-
-            flex-wrap: wrap;
-        }
-
-        .nav-btn {
-            text-decoration: none;
-
-            padding: 13px 24px;
-
-            border-radius: 12px;
-
-            color: white;
-
-            border: 1px solid rgba(255,255,255,0.15);
-
-            transition: 0.3s;
-        }
-
-        .nav-btn:hover {
-            background: rgba(255,255,255,0.08);
-
-            transform: translateY(-2px);
-        }
-
-        .footer {
-            text-align: center;
-
-            margin-top: 40px;
-
-            color: #64748B;
-
-            font-size: 14px;
-        }
-
-        @media(max-width: 768px) {
-
-            body {
-                padding: 25px 15px;
-            }
-
-            .header h1 {
-                font-size: 36px;
-            }
-
-        }
-
-    </style>
-
-</head>
-
-
-<body>
-
-<div class="container">
-
-
-    <!-- Header -->
-
-    <div class="header">
-
-        <h1>🚀 AI Career Copilot</h1>
-
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- WELCOME & QUICK UPLOAD BANNER -->
+<section class="dash-banner">
+    <div>
+        <span class="dash-badge">
+            <i class="fa-solid fa-sparkles"></i> PERSONAL CAREER WORKSPACE
+        </span>
+        <h1>Build Your Career With Clarity & AI Precision.</h1>
         <p>
-            Your AI-powered career assistant
+            Upload your resume once to unlock instant ATS scoring, AI-ranked job openings,
+            tailored job-description matching, and realistic mock interview coaching.
         </p>
-
-    </div>
-
-
-    <!-- Statistics -->
-
-    <div class="stats">
-
-        <div class="stat">
-
-            <div class="stat-number">AI</div>
-
-            <div class="stat-label">
-                Resume Analysis
-            </div>
-
-        </div>
-
-
-        <div class="stat">
-
-            <div class="stat-number">ATS</div>
-
-            <div class="stat-label">
-                Resume Optimization
-            </div>
-
-        </div>
-
-
-        <div class="stat">
-
-            <div class="stat-number">AI</div>
-
-            <div class="stat-label">
-                Mock Interview
-            </div>
-
-        </div>
-
-
-        <div class="stat">
-
-            <div class="stat-number">JD</div>
-
-            <div class="stat-label">
-                Job Matching
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- Features -->
-
-    <div class="grid" style="margin-top:30px;">
-
-
-        <div class="card">
-
-            <div class="icon">📄</div>
-
-            <h2>AI Resume Analyzer</h2>
-
-            <p>
-                Analyze your resume using Gemini AI and receive
-                ATS score, strengths, missing skills and career
-                recommendations.
-            </p>
-
-            <a href="/" class="btn">
-                Analyze Resume →
+        <div class="dash-cta-row">
+            <a href="/find-jobs" class="btn-dash-primary">
+                <i class="fa-solid fa-briefcase"></i> Explore Matched Jobs
             </a>
-
-        </div>
-
-
-        <div class="card">
-
-            <div class="icon">🎯</div>
-
-            <h2>Resume vs Job Match</h2>
-
-            <p>
-                Compare your resume with a target job description
-                and discover your match score, missing skills and
-                keyword gaps.
-            </p>
-
-            <a href="/job-match" class="btn">
-                Match Job →
+            <a href="/job-match" class="btn-dash-secondary">
+                <i class="fa-solid fa-bullseye"></i> Check JD Fit
             </a>
-
         </div>
-
-
-        <div class="card">
-
-            <div class="icon">🎤</div>
-
-            <h2>AI Mock Interview</h2>
-
-            <p>
-                Practice interview questions and receive AI-powered
-                feedback on your answers, weaknesses and improvements.
-            </p>
-
-            <a href="/mock-interview" class="btn">
-                Start Interview →
-            </a>
-
-        </div>
-
-
-        <div class="card">
-
-            <div class="icon">💬</div>
-
-            <h2>AI Career Coach</h2>
-
-            <p>
-                Ask career-related questions and get personalized
-                guidance using your uploaded resume.
-            </p>
-
-            <a href="/chat" class="btn">
-                Ask AI Coach →
-            </a>
-
-        </div>
-
-
     </div>
 
+    <form action="/upload" method="POST" enctype="multipart/form-data" id="dashUploadForm">
+        <label for="dashResumeInput" class="quick-upload-box" style="display:block;">
+            <div class="upload-icon-circle">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h3 id="uploadBoxTitle">Quick Resume Scan</h3>
+            <span id="uploadBoxSub">Drop your PDF resume here (Max 5 MB)</span>
+            <span class="upload-pill-btn">
+                <i class="fa-solid fa-file-pdf"></i> Select PDF File
+            </span>
+            <input type="file" id="dashResumeInput" name="resume" accept=".pdf" hidden onchange="submitDashResume(this)">
+        </label>
+    </form>
+</section>
 
-    <!-- Navigation -->
+<!-- 3-STEP WORKFLOW -->
+<section class="workflow-strip">
+    <div class="step-card">
+        <div class="step-num">01</div>
+        <div>
+            <h4>Scan & Benchmark Resume</h4>
+            <p>Extract skills and identify ATS gaps with actionable improvement suggestions.</p>
+        </div>
+    </div>
+    <div class="step-card">
+        <div class="step-num">02</div>
+        <div>
+            <h4>Discover & Match Openings</h4>
+            <p>Browse live openings scored against your resume and tailor keywords per role.</p>
+        </div>
+    </div>
+    <div class="step-card">
+        <div class="step-num">03</div>
+        <div>
+            <h4>Practice With AI Interviewer</h4>
+            <p>Rehearse technical & HR questions with instant scoring and sample answers.</p>
+        </div>
+    </div>
+</section>
 
-    <div class="navigation">
-
-        <a href="/" class="nav-btn">
-            🏠 Home
-        </a>
-
-        <a href="/job-match" class="nav-btn">
-            🎯 Job Match
-        </a>
-
-        <a href="/mock-interview" class="nav-btn">
-            🎤 Mock Interview
-        </a>
-
-        <a href="/chat" class="nav-btn">
-            💬 Career Coach
-        </a>
-
+<!-- ALL WORKSPACE TOOLS -->
+<section>
+    <div class="section-top">
+        <h2>Career Toolkit</h2>
+        <span>5 AI-Powered Modules</span>
     </div>
 
+    <div class="tools-grid">
+        <article class="tool-card">
+            <div class="tool-icon icon-indigo">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <h3>Find Jobs & Openings</h3>
+            <p>Search software, AI, and internship roles ranked by your resume match percentage with missing-skill insights.</p>
+            <a href="/find-jobs" class="tool-action">Browse Openings <i class="fa-solid fa-arrow-right"></i></a>
+        </article>
 
-    <div class="footer">
+        <article class="tool-card">
+            <div class="tool-icon icon-emerald">
+                <i class="fa-solid fa-file-circle-check"></i>
+            </div>
+            <h3>AI Resume Analyzer</h3>
+            <p>Get a full ATS score breakdown, technical skill extraction, role recommendations, and downloadable PDF report.</p>
+            <a href="/" class="tool-action">Analyze Resume <i class="fa-solid fa-arrow-right"></i></a>
+        </article>
 
-        Made with ❤️ using Flask + Gemini AI
+        <article class="tool-card">
+            <div class="tool-icon icon-cyan">
+                <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <h3>Resume vs JD Match</h3>
+            <p>Paste any job description to calculate keyword coverage, missing requirements, and custom resume edits.</p>
+            <a href="/job-match" class="tool-action">Compare With JD <i class="fa-solid fa-arrow-right"></i></a>
+        </article>
 
+        <article class="tool-card">
+            <div class="tool-icon icon-amber">
+                <i class="fa-solid fa-microphone-lines"></i>
+            </div>
+            <h3>AI Mock Interview</h3>
+            <p>Answer realistic interview questions tailored to your resume and receive structured feedback and model responses.</p>
+            <a href="/mock-interview" class="tool-action">Start Interview <i class="fa-solid fa-arrow-right"></i></a>
+        </article>
+
+        <article class="tool-card">
+            <div class="tool-icon icon-violet">
+                <i class="fa-solid fa-comments"></i>
+            </div>
+            <h3>AI Career Coach</h3>
+            <p>Ask targeted questions about roadmaps, project ideas, skill gaps, and interview prep grounded in your resume.</p>
+            <a href="/chat" class="tool-action">Ask AI Coach <i class="fa-solid fa-arrow-right"></i></a>
+        </article>
     </div>
+</section>
+{% endblock %}
 
-
-</div>
-
-</body>
-
-</html>
+{% block extra_js %}
+<script>
+    function submitDashResume(input) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+        if (!file.name.toLowerCase().endsWith('.pdf')) {
+            alert('Please upload a valid PDF file.');
+            input.value = '';
+            return;
+        }
+        document.getElementById('uploadBoxTitle').textContent = 'Analyzing ' + file.name + '...';
+        document.getElementById('uploadBoxSub').textContent = 'Running Gemini ATS evaluation — please wait';
+        document.getElementById('dashUploadForm').submit();
+    }
+</script>
+{% endblock %}
