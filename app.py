@@ -1,10 +1,12 @@
 import io
 import os
+import re
 import json
 from datetime import datetime
 from functools import wraps
 
 import fitz
+import requests
 
 try:
     import google.generativeai as genai
@@ -34,9 +36,10 @@ from reportlab.lib.styles import getSampleStyleSheet
 # -------------------------------
 
 def get_writable_dir(name):
-    default_path = os.path.join(os.getcwd(), name)
-    if os.access(os.getcwd(), os.W_OK):
-        target = default_path
+    if os.getenv("VERCEL"):
+        target = os.path.join("/tmp", name)
+    elif os.access(os.getcwd(), os.W_OK):
+        target = os.path.join(os.getcwd(), name)
     else:
         target = os.path.join("/tmp", name)
 
@@ -50,9 +53,17 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "change-this-in-production-secret-key")
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB max upload
 
-# Uses SQLite locally by default; supports MySQL/PostgreSQL via DATABASE_URL in .env
-default_db = "sqlite:///" + os.path.join(get_writable_dir("instance"), "career_copilot.db")
-app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", default_db)
+# Uses /tmp on Vercel serverless runtime, local instance/ folder on Windows PC
+if os.getenv("VERCEL"):
+    default_db = "sqlite:////tmp/career_copilot.db"
+else:
+    default_db = "sqlite:///" + os.path.join(get_writable_dir("instance"), "career_copilot.db")
+
+db_url = os.getenv("DATABASE_URL", default_db)
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = db_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", get_writable_dir("uploads"))
@@ -229,6 +240,121 @@ def logout():
 
 
 # -------------------------------
+# Live Jobs Feed Helper
+# -------------------------------
+
+def fetch_live_jobs(query="", location="India"):
+    search_term = query or "Software Engineer"
+    rapid_api_key = os.getenv("RAPIDAPI_KEY")
+    live_jobs = []
+
+    if rapid_api_key:
+        try:
+            resp = requests.get(
+                "https://jsearch.p.rapidapi.com/search",
+                headers={
+                    "X-RapidAPI-Key": rapid_api_key,
+                    "X-RapidAPI-Host": "jsearch.p.rapidapi.com",
+                },
+                params={
+                    "query": f"{search_term} in {location}",
+                    "page": "1",
+                    "num_pages": "1",
+                },
+                timeout=8,
+            )
+            if resp.status_code == 200:
+                for item in resp.json().get("data", [])[:12]:
+                    skills_raw = item.get("job_required_skills") or ["Python", "SQL", "REST API", "Git"]
+                    title_lower = item.get("job_title", "").lower()
+                    is_junior = "intern" in title_lower or "junior" in title_lower
+                    live_jobs.append({
+                        "title": item.get("job_title", "Software Engineer"),
+                        "company": item.get("employer_name", "Tech Company"),
+                        "location": item.get("job_city") or ("Remote" if item.get("job_is_remote") else location),
+                        "salary": "Competitive / Disclosed on Apply",
+                        "experience_level": "0" if is_junior else "1",
+                        "experience_label": "Fresher / Early Career" if is_junior else "1 – 3 Years",
+                        "posted": "Live Opening",
+                        "skills": skills_raw[:6],
+                        "description": (item.get("job_description") or "")[:900] + "...",
+                        "apply_url": item.get("job_apply_link", "https://www.linkedin.com/jobs/")
+                    })
+        except Exception as e:
+            print("JSearch API Error:", e)
+
+    if not live_jobs:
+        try:
+            resp = requests.get(
+                "https://remotive.com/api/remote-jobs",
+                params={"category": "software-dev", "search": query, "limit": 8},
+                timeout=6,
+            )
+            if resp.status_code == 200:
+                for item in resp.json().get("jobs", [])[:8]:
+                    tags = item.get("tags") or ["Python", "JavaScript", "REST API", "Git"]
+                    clean_desc = re.sub(r"<[^>]+>", " ", item.get("description") or "")
+                    clean_desc = re.sub(r"\s+", " ", clean_desc).strip()[:850] + "..."
+                    title_lower = item.get("title", "").lower()
+                    is_junior = any(k in title_lower for k in ["junior", "intern", "graduate"])
+                    live_jobs.append({
+                        "title": item.get("title", "Software Developer"),
+                        "company": item.get("company_name", "Hiring Team"),
+                        "location": f"Remote ({item.get('candidate_required_location', 'Worldwide')})",
+                        "salary": item.get("salary") or "Competitive Package",
+                        "experience_level": "0" if is_junior else "1",
+                        "experience_label": "Fresher / Junior" if is_junior else "Full-Time Role",
+                        "posted": "Live API Feed",
+                        "skills": [t.title() for t in tags[:5]],
+                        "description": clean_desc,
+                        "apply_url": item.get("url", "https://remotive.com")
+                    })
+        except Exception as e:
+            print("Remotive API Error:", e)
+
+    curated_india = [
+        {
+            "title": "Junior Python & Flask Backend Developer",
+            "company": "RazorpayX Tech",
+            "location": "Bengaluru / Hybrid",
+            "salary": "₹6.5 – ₹9.5 LPA",
+            "experience_level": "0",
+            "experience_label": "0 – 1 Years (Fresher)",
+            "posted": "2 days ago",
+            "skills": ["Python", "Flask", "MySQL", "REST API", "Git"],
+            "description": "Build scalable REST APIs, database schemas, and authentication services using Python, Flask, and MySQL. Ideal for strong final-year graduates and early-career backend engineers.",
+            "apply_url": "https://www.linkedin.com/jobs/"
+        },
+        {
+            "title": "AI / ML & Python Engineer Intern",
+            "company": "Krutrim AI Labs",
+            "location": "Pune / Hybrid",
+            "salary": "₹35,000 / month",
+            "experience_level": "0",
+            "experience_label": "Fresher / Intern",
+            "posted": "Just now",
+            "skills": ["Python", "LLM APIs", "Prompt Engineering", "Flask", "SQL"],
+            "description": "Work with LLM pipelines, document parsing, and evaluation workflows to ship production AI copilots for enterprise users.",
+            "apply_url": "https://www.linkedin.com/jobs/"
+        },
+        {
+            "title": "Software Development Engineer - I (Backend)",
+            "company": "PhonePe",
+            "location": "Pune / Onsite",
+            "salary": "₹12.0 – ₹16.0 LPA",
+            "experience_level": "1",
+            "experience_label": "1 – 3 Years",
+            "posted": "3 days ago",
+            "skills": ["Java", "Python", "MySQL", "System Design", "Docker"],
+            "description": "Design resilient high-throughput payment services, optimize relational queries, and collaborate across product engineering squads.",
+            "apply_url": "https://www.linkedin.com/jobs/"
+        }
+    ]
+
+    return curated_india + live_jobs
+
+
+# -------------------------------
 # Core Page Routes
 # -------------------------------
 
@@ -265,70 +391,9 @@ def find_jobs():
     query = request.args.get("q", "").strip()
     resume_text = (latest.resume_text if latest else "").lower()
 
-    sample_jobs = [
-        {
-            "title": "Junior Python & Flask Backend Developer",
-            "company": "RazorpayX Tech",
-            "location": "Bengaluru / Hybrid",
-            "salary": "₹6.5 – ₹9.5 LPA",
-            "experience_level": "0",
-            "experience_label": "0 – 1 Years (Fresher)",
-            "posted": "2 days ago",
-            "skills": ["Python", "Flask", "MySQL", "REST API", "Git"],
-            "description": "Build scalable REST APIs, database schemas, and authentication services using Python, Flask, and MySQL. Ideal for strong final-year graduates and early-career backend engineers.",
-            "apply_url": "https://www.linkedin.com/jobs/"
-        },
-        {
-            "title": "Full Stack Software Engineer (Node.js & React)",
-            "company": "Zomato Hyperpure",
-            "location": "Remote",
-            "salary": "₹8.0 – ₹12.0 LPA",
-            "experience_level": "1",
-            "experience_label": "1 – 3 Years",
-            "posted": "1 day ago",
-            "skills": ["React", "Node.js", "MongoDB", "JavaScript", "REST API"],
-            "description": "Own end-to-end web features across React frontends and Node.js/MongoDB microservices with high performance and clean API contracts.",
-            "apply_url": "https://www.linkedin.com/jobs/"
-        },
-        {
-            "title": "AI / ML & Python Engineer Intern",
-            "company": "Krutrim AI Labs",
-            "location": "Pune / Hybrid",
-            "salary": "₹35,000 / month",
-            "experience_level": "0",
-            "experience_label": "Fresher / Intern",
-            "posted": "Just now",
-            "skills": ["Python", "LLM APIs", "Prompt Engineering", "Flask", "SQL"],
-            "description": "Work with LLM pipelines, document parsing, and evaluation workflows to ship production AI copilots for enterprise users.",
-            "apply_url": "https://www.linkedin.com/jobs/"
-        },
-        {
-            "title": "Software Development Engineer - I (Backend)",
-            "company": "PhonePe",
-            "location": "Pune / Onsite",
-            "salary": "₹12.0 – ₹16.0 LPA",
-            "experience_level": "1",
-            "experience_label": "1 – 3 Years",
-            "posted": "3 days ago",
-            "skills": ["Java", "Python", "MySQL", "System Design", "Docker"],
-            "description": "Design resilient high-throughput payment services, optimize relational queries, and collaborate across product engineering squads.",
-            "apply_url": "https://www.linkedin.com/jobs/"
-        },
-        {
-            "title": "Frontend React Developer",
-            "company": "Freshworks",
-            "location": "Chennai / Remote",
-            "salary": "₹7.0 – ₹10.5 LPA",
-            "experience_level": "0",
-            "experience_label": "0 – 2 Years",
-            "posted": "4 days ago",
-            "skills": ["React", "JavaScript", "HTML", "CSS", "REST API"],
-            "description": "Craft responsive, accessible SaaS interfaces and reusable component libraries for customer engagement products.",
-            "apply_url": "https://www.linkedin.com/jobs/"
-        }
-    ]
+    jobs = fetch_live_jobs(query=query)
 
-    for job in sample_jobs:
+    for job in jobs:
         if resume_text:
             matched = [s for s in job["skills"] if s.lower() in resume_text]
             missing = [s for s in job["skills"] if s.lower() not in resume_text]
@@ -342,8 +407,8 @@ def find_jobs():
         job["missing_skills"] = missing
         job["match_score"] = min(score, 98)
 
-    sample_jobs.sort(key=lambda x: x["match_score"], reverse=True)
-    return render_template("find_jobs.html", jobs=sample_jobs, query=query)
+    jobs.sort(key=lambda x: x["match_score"], reverse=True)
+    return render_template("find_jobs.html", jobs=jobs, query=query)
 
 
 # -------------------------------
@@ -472,7 +537,7 @@ def upload():
 
     resume_text = extract_text(filepath)
     if os.path.exists(filepath):
-        os.remove(filepath)  # Clean up raw file after extracting text
+        os.remove(filepath)
 
     analysis = analyze_resume(resume_text)
     ats_score = int(analysis.get("ats_score", 0) or 0)
